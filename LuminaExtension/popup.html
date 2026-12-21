@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f4f4f5;
+      --surface-hover: #eaecef;
+      --border: #e4e4e7;
+      --text: #111827;
+      --muted: #52525b;
+      --primary-bg: #18181b;
+      --primary-fg: #ffffff;
+      --primary-hover: #27272a;
+      --seg-active: #ffffff;
+      --seg-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      --stop-bg: #fef2f2;
+      --stop-fg: #dc2626;
+      --stop-border: #fecaca;
+      --stop-hover: #fee2e2;
+      --switch-off: #d4d4d8;
+      --switch-on: #18181b;
+      --kbd-bg: #f4f4f5;
+      --menu-bg: #ffffff;
+      --menu-shadow: 0 10px 28px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
+      --accent: #2563eb;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #18181b;
+        --surface: #232327;
+        --surface-hover: #2c2c32;
+        --border: #2e2e34;
+        --text: #f4f4f5;
+        --muted: #a1a1aa;
+        --primary-bg: #f4f4f5;
+        --primary-fg: #09090b;
+        --primary-hover: #e4e4e7;
+        --seg-active: #323238;
+        --seg-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+        --stop-bg: rgba(239, 68, 68, 0.14);
+        --stop-fg: #f87171;
+        --stop-border: rgba(239, 68, 68, 0.28);
+        --stop-hover: rgba(239, 68, 68, 0.22);
+        --switch-off: #3f3f46;
+        --switch-on: #f4f4f5;
+        --kbd-bg: #27272a;
+        --menu-bg: #202024;
+        --menu-shadow: 0 12px 32px rgba(0, 0, 0, 0.50);
+        --accent: #60a5fa;
+      }
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 304px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 14px 16px 16px;
+      overflow: visible;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-mark {
+      width: 21px;
+      height: 21px;
+      border-radius: 6px;
+      background: #18181b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .brand-mark { border: 1px solid #3f3f46; }
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .kbd {
+      font-family: "Segoe UI", monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--kbd-bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 2px 6px;
+    }
+
+    #liveBtn {
+      width: 100%;
+      height: 38px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--primary-bg);
+      color: var(--primary-fg);
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+    }
+
+    #liveBtn:hover { background: var(--primary-hover); }
+    #liveBtn:active { transform: scale(0.99); }
+
+    #liveBtn.active {
+      background: var(--stop-bg);
+      color: var(--stop-fg);
+      border-color: var(--stop-border);
+    }
+
+    #liveBtn.active:hover { background: var(--stop-hover); }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: none;
+    }
+
+    #liveBtn.active .status-dot {
+      display: inline-block;
+      background: var(--stop-fg);
+    }
+
+    #notice {
+      display: none;
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(245, 158, 11, 0.10);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      color: #b45309;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.45;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      #notice { color: #fbbf24; }
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 13px 0;
+    }
+
+    .row-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .field-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+    }
+
+    .field-label {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Custom rounded dropdown (replaces ugly native Win32 select) */
+    .lang-dropdown {
+      position: relative;
+      width: 152px;
+    }
+
+    .lang-trigger {
+      width: 100%;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 0 10px 0 11px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .lang-trigger:hover {
+      background: var(--surface-hover);
+    }
+
+    .lang-trigger.open {
+      border-color: var(--accent);
+      background: var(--bg);
+    }
+
+    .lang-chevron {
+      width: 13px;
+      height: 13px;
+      color: var(--muted);
+      transition: transform 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .lang-trigger.open .lang-chevron {
+      transform: rotate(180deg);
+    }
+
+    .lang-menu {
+      position: absolute;
+      top: calc(100% + 5px);
+      right: 0;
+      width: 248px;
+      background: var(--menu-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: var(--menu-shadow);
+      padding: 6px;
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .lang-menu.open {
+      display: flex;
+    }
+
+    .lang-search {
+      width: 100%;
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .lang-search:focus {
+      border-color: var(--accent);
+      background: var(--bg);
+    }
+
+    .lang-list {
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-right: 2px;
+    }
+
+    .lang-empty {
+      padding: 12px 8px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .lang-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .lang-sub {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lang-opt {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 9px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.1s ease;
+    }
+
+    .lang-opt:hover {
+      background: var(--surface);
+    }
+
+    .lang-opt.selected {
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(37, 99, 235, 0.08);
+    }
+
+    .lang-check {
+      width: 14px;
+      height: 14px;
+      opacity: 0;
+      flex-shrink: 0;
+    }
+
+    .lang-opt.selected .lang-check {
+      opacity: 1;
+    }
+
+    /* Segmented 2-way control */
+    .segment {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+      width: 152px;
+      height: 32px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--seg-active);
+      color: var(--text);
+      box-shadow: var(--seg-shadow);
+    }
+
+    /* Clean toggle switches */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-text {
+      font-size: 12.5px;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .switch {
+      position: relative;
+      width: 34px;
+      height: 19px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--switch-off);
+      border-radius: 999px;
+      transition: background 0.16s ease;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 15px;
+      height: 15px;
+      left: 2px;
+      top: 2px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
+      transition: transform 0.16s ease;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .switch input:checked + .slider::before {
+        background: #09090b;
+      }
+    }
+
+    .switch input:checked + .slider {
+      background: var(--switch-on);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(15px);
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg width="11" height="11" viewBox="0 0 12 12" fill="none">
+          <path d="M2.5 2V9.5H9.5" stroke="#FAFAFA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="8.5" cy="3.5" r="1.6" fill="#3B82F6"/>
+        </svg>
+      </div>
+      <span class="brand-title">Lumina Translate</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <span class="kbd">Alt+L</span>
+      <button type="button" id="openOptionsBtn" title="Cài đặt nâng cao" style="border:1px solid var(--border);background:var(--surface);color:var(--muted);width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <button id="liveBtn">
+    <span class="status-dot"></span>
+    <span id="liveBtnText">Bật dịch trực tiếp</span>
+  </button>
+
+  <div id="notice"></div>
+
+  <div class="divider"></div>
+
+  <div class="row-group">
+    <div class="field-row">
+      <span class="field-label">Dịch sang</span>
+      <div class="lang-dropdown" id="langDropdown">
+        <button type="button" class="lang-trigger" id="langTrigger">
+          <span id="langLabel">Tiếng Việt</span>
+          <svg class="lang-chevron" viewBox="0 0 16 16" fill="none">
+            <path d="M4.5 6.5L8 10L11.5 6.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="lang-menu" id="langMenu"></div>
+      </div>
+    </div>
+
+    <div class="field-row">
+      <span class="field-label">Hiển thị</span>
+      <div class="segment" role="group">
+        <button type="button" class="seg-btn active" data-mode="replace">Thay thế</button>
+        <button type="button" class="seg-btn" data-mode="bilingual">Song ngữ</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="row-group">
+    <label class="toggle-row">
+      <span class="toggle-text">Hiện nút LIVE nổi trên trang</span>
+      <span class="switch">
+        <input type="checkbox" id="showFloatingBtn" checked />
+        <span class="slider"></span>
+      </span>
+    </label>
+
+    <label class="toggle-row">
+      <span class="toggle-text">Bôi đen để dịch nhanh</span>
+      <span class="switch">
+        <input type="checkbox" id="selectionTranslate" checked />
+        <span class="slider"></span>
+      </span>
+    </label>
+
+    <label class="toggle-row">
+      <span class="toggle-text" id="siteRuleLabel">Luôn dịch trang web này</span>
+      <span class="switch">
+        <input type="checkbox" id="alwaysThisSite" />
+        <span class="slider"></span>
+      </span>
+    </label>
+
+    <label class="toggle-row">
+      <span class="toggle-text">Tự dịch mọi trang nước ngoài</span>
+      <span class="switch">
+        <input type="checkbox" id="autoLive" />
+        <span class="slider"></span>
+      </span>
+    </label>
+
+    <label class="toggle-row">
+      <span class="toggle-text">Giữ thuật ngữ (API, UI, GitHub)</span>
+      <span class="switch">
+        <input type="checkbox" id="smartGlossary" checked />
+        <span class="slider"></span>
+      </span>
+    </label>
+  </div>
+
+  <script src="languages.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

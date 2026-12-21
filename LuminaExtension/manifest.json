@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "Lumina Translate Live",
+  "version": "1.6.0",
+  "description": "Dịch trực tiếp trong trang web theo thời gian thực khi cuộn (100% miễn phí, không nhấp nháy).",
+  "permissions": ["storage", "activeTab", "scripting"],
+  "host_permissions": [
+    "https://clients5.google.com/*",
+    "https://api.mymemory.translated.net/*"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Lumina Translate (Alt+L)",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "options_page": "options.html",
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "commands": {
+    "toggle-live": {
+      "suggested_key": {
+        "default": "Alt+L"
+      },
+      "description": "Bật / Tắt dịch trực tiếp trên tab hiện tại"
+    }
+  }
+}
