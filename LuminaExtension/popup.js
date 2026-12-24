@@ -21,11 +21,15 @@ const langMenu = document.getElementById("langMenu");
 const segBtns = Array.from(document.querySelectorAll(".seg-btn"));
 const showFloatEl = document.getElementById("showFloatingBtn");
 const selTranslateEl = document.getElementById("selectionTranslate");
+const ytSubEl = document.getElementById("ytSubEnabled");
 const alwaysSiteEl = document.getElementById("alwaysThisSite");
 const siteRuleLabelEl = document.getElementById("siteRuleLabel");
 const autoLiveEl = document.getElementById("autoLive");
 const glossaryEl = document.getElementById("smartGlossary");
 
+const siteLang = document.getElementById("siteLang");
+const retry = document.getElementById("retry");
+let defaultLang = "vi";
 let isActive = false;
 let currentLang = "vi";
 let currentMode = "replace";
@@ -118,7 +122,11 @@ function renderLangOptions(query = "") {
       if (l.code !== currentLang) {
         currentLang = l.code;
         renderLangMenu();
-        saveAndSync(true);
+        if (siteLang.checked) saveSiteLang();
+        else {
+          defaultLang = currentLang;
+          saveAndSync();
+        }
       }
       closeLangMenu();
     });
@@ -156,10 +164,11 @@ async function getActiveTab() {
 
 function getConfig() {
   return {
-    tgtLang: currentLang,
+    tgtLang: defaultLang,
     displayMode: currentMode,
     showFloatingBtn: showFloatEl.checked,
     selectionTranslate: selTranslateEl.checked,
+    ytSubEnabled: ytSubEl ? ytSubEl.checked : true,
     autoLive: autoLiveEl.checked,
     smartGlossary: glossaryEl.checked
   };
@@ -185,16 +194,29 @@ function sendWithAutoInject(tabId, message, cb) {
   });
 }
 
-async function saveAndSync(restartIfActive = false) {
-  const cfg = getConfig();
-  await chrome.storage.local.set(cfg);
-  if (restartIfActive && isActive) {
-    const tab = await getActiveTab();
-    if (tab?.id && !isRestrictedUrl(tab.url)) {
-      sendWithAutoInject(tab.id, { type: "START_LIVE", ...cfg });
-    }
-  }
+async function saveAndSync() {
+  await chrome.storage.local.set(getConfig());
 }
+
+async function saveSiteLang() {
+  if (!currentHost) return;
+  const { siteLanguages } = await chrome.storage.local.get({ siteLanguages: {} });
+  if (siteLang.checked) siteLanguages[currentHost] = currentLang;
+  else {
+    delete siteLanguages[currentHost];
+    currentLang = defaultLang;
+    renderLangMenu();
+  }
+  await chrome.storage.local.set({ siteLanguages });
+}
+siteLang.addEventListener("change", saveSiteLang);
+retry.addEventListener("click", async () => {
+  const tab = await getActiveTab();
+  if (tab?.id) sendWithAutoInject(tab.id, { type: "RETRY" }, (_, err) => {
+    showNotice(err ? "Hãy tải lại trang." : "Đang thử lại…");
+    retry.hidden = true;
+  });
+});
 
 async function init() {
   const cfg = await chrome.storage.local.get({
@@ -202,20 +224,42 @@ async function init() {
     displayMode: "replace",
     showFloatingBtn: true,
     selectionTranslate: true,
-    alwaysSites: [],
+    ytSubEnabled: true,
+    alwaysSites: [], siteLanguages: {}, neverSites: [], offlineOnly: false,
     autoLive: false,
     smartGlossary: true
   });
-  currentLang = cfg.tgtLang || "vi";
+  defaultLang = currentLang = cfg.tgtLang || "vi";
   currentMode = cfg.displayMode || "replace";
   showFloatEl.checked = cfg.showFloatingBtn !== false;
   selTranslateEl.checked = cfg.selectionTranslate !== false;
+  if (ytSubEl) ytSubEl.checked = cfg.ytSubEnabled !== false;
   autoLiveEl.checked = cfg.autoLive;
   glossaryEl.checked = cfg.smartGlossary;
   renderLangMenu();
   renderMode();
 
   const tab = await getActiveTab();
+  if (tab?.id && /^(https?|file):/i.test(tab.url || "")) {
+    const state = await chrome.tabs.sendMessage(tab.id, { type:"GET_STATE" }, {frameId:0}).catch(()=>null);
+    if (state?.pdf) {
+      liveBtnText.textContent = state.active ? "Dừng dịch PDF" : "Bật dịch PDF · Alt+L";
+      liveBtn.classList.toggle("active",!!state.active);
+      showNotice("Bôi đen để dịch nhanh. Chọn ngôn ngữ và cách hiển thị ngay trên thanh công cụ PDF.");
+      liveBtn.addEventListener("click", async e => {
+        e.stopImmediatePropagation();
+        await chrome.tabs.sendMessage(tab.id,{type:"TOGGLE_LIVE"},{frameId:0});
+        window.close();
+      },true);
+      document.querySelectorAll(".row-group,.divider").forEach(el=>el.hidden=true);
+      return;
+    }
+    if (tab.url.startsWith("file:") && /\.pdf(?:$|[?#])/i.test(tab.url)) {
+      showNotice("Trong Chi tiết tiện ích Lumina, bật quyền truy cập URL tệp rồi tải lại PDF.");
+      liveBtn.disabled=true;
+      return;
+    }
+  }
   if (!tab || isRestrictedUrl(tab.url)) {
     showNotice("Trang hệ thống trình duyệt không cho phép dịch. Hãy mở một trang web thường để bật.");
     liveBtn.disabled = true;
@@ -228,6 +272,11 @@ async function init() {
 
   try {
     currentHost = new URL(tab.url).hostname.toLowerCase();
+    siteLang.checked = Object.hasOwn(cfg.siteLanguages, currentHost);
+    if (siteLang.checked) {
+      currentLang = cfg.siteLanguages[currentHost];
+      renderLangMenu();
+    }
     const shortHost = currentHost.replace(/^www\./, "");
     siteRuleLabelEl.textContent = `Luôn dịch ${shortHost}`;
     alwaysSiteEl.checked = Array.isArray(cfg.alwaysSites) && cfg.alwaysSites.includes(currentHost);
@@ -235,10 +284,13 @@ async function init() {
     alwaysSiteEl.disabled = true;
   }
 
-  showNotice("");
-  chrome.tabs.sendMessage(tab.id, { type: "GET_STATE" }, (resp) => {
+  const blocked = cfg.neverSites.includes(currentHost);
+  alwaysSiteEl.disabled = blocked;
+  showNotice(blocked ? "Trang này đã chặn tự dịch. Bạn vẫn có thể bật Live thủ công." : cfg.offlineOnly ? "Offline · Chỉ hỗ trợ Anh → Việt" : "");
+  chrome.tabs.sendMessage(tab.id, { type: "GET_STATE" }, { frameId: 0 }, (resp) => {
     if (!chrome.runtime.lastError && resp) {
       isActive = !!resp.active;
+      if (resp.errorMessage) { showNotice(resp.errorMessage); retry.hidden = false; }
     }
     renderBtn();
   });
@@ -253,7 +305,9 @@ liveBtn.addEventListener("click", async () => {
   const cfg = getConfig();
   await chrome.storage.local.set(cfg);
   if (isActive) {
-    sendWithAutoInject(tab.id, { type: "STOP_LIVE" }, () => {
+    sendWithAutoInject(tab.id, { type: "STOP_LIVE" }, (_, err) => {
+      if (err) return showNotice("Không thể dừng. Vui lòng tải lại trang.");
+      retry.hidden = true;
       isActive = false;
       renderBtn();
     });
@@ -276,7 +330,7 @@ for (const btn of segBtns) {
     if (mode && mode !== currentMode) {
       currentMode = mode;
       renderMode();
-      saveAndSync(true);
+      saveAndSync();
     }
   });
 }
@@ -299,6 +353,12 @@ selTranslateEl.addEventListener("change", async () => {
   }
 });
 
+if (ytSubEl) {
+  ytSubEl.addEventListener("change", async () => {
+    await chrome.storage.local.set({ ytSubEnabled: ytSubEl.checked });
+  });
+}
+
 alwaysSiteEl.addEventListener("change", async () => {
   if (!currentHost) return;
   const { alwaysSites = [] } = await chrome.storage.local.get({ alwaysSites: [] });
@@ -319,8 +379,8 @@ alwaysSiteEl.addEventListener("change", async () => {
   }
 });
 
-glossaryEl.addEventListener("change", () => saveAndSync(true));
-autoLiveEl.addEventListener("change", () => saveAndSync(false));
+glossaryEl.addEventListener("change", () => saveAndSync());
+autoLiveEl.addEventListener("change", () => saveAndSync());
 
 const openOptionsBtn = document.getElementById("openOptionsBtn");
 if (openOptionsBtn) {

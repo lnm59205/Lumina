@@ -213,9 +213,19 @@
         </div>
         <h1>Cài đặt Lumina Translate Live</h1>
       </div>
-      <span class="ver" id="verTag">v1.5.0</span>
+      <span class="ver" id="verTag">v2.2.0</span>
     </div>
 
+    <div class="card">
+      <h2>Dịch và quyền riêng tư</h2>
+      <p class="desc">Khi dùng online, Lumina gửi văn bản cần dịch đến Google, kể cả khi bôi đen, dịch phụ đề và dùng Alt+T. Nếu Google gặp lỗi, dịch vụ dự phòng MyMemory có thể nhận văn bản trong URL.</p>
+      <label><input type="checkbox" id="allowFallback"> Cho phép dùng MyMemory khi Google gặp lỗi</label>
+      <p><label><input type="checkbox" id="offlineOnly"> Chỉ dịch trên máy (Anh → Việt)</label></p>
+      <p class="desc">Mở Start-Lumina-Offline.cmd trong bộ Lumina trước khi bật. Khi chọn offline, mọi tính năng chỉ dùng mô hình cục bộ. Không tự chuyển sang online nếu mất kết nối.</p>
+      <p><label><input type="checkbox" id="pdfAuto"> Tự mở Lumina trong tab PDF</label></p>
+      <p class="desc">Để dùng với PDF trên máy, vào trang quản lý tiện ích → Lumina → Chi tiết và bật quyền truy cập URL tệp. Nhấn Alt+L trong PDF để bật hoặc tắt dịch.</p>
+      <label><input type="checkbox" id="hoverOriginal"> Rê chuột để xem bản gốc ở chế độ Thay thế</label>
+    </div>
     <div class="card">
       <h2>Dịch nhanh ngay trong ô nhập liệu (<kbd>Alt+T</kbd>)</h2>
       <p class="desc">Gõ nội dung vào ô chat/bình luận (Zalo, Slack, Discord, GitHub...) rồi nhấn <kbd>Alt+T</kbd> để tự dịch sang ngôn ngữ bên dưới ngay tại chỗ.</p>
@@ -245,7 +255,7 @@
 
     <div class="card">
       <h2>Trang không bao giờ tự dịch (Never Translate)</h2>
-      <p class="desc">Luôn bỏ qua tự dịch ở các tên miền này (bạn vẫn có thể bật thủ công hoặc bôi đen dịch nhanh).</p>
+      <p class="desc">Tắt tự dịch, dịch khi bôi đen và phụ đề tự động trên từng tên miền. Vẫn có thể bật Live thủ công, dùng chuột phải hoặc Alt+T.</p>
       <div class="row">
         <input type="text" id="neverInput" placeholder="Ví dụ: vnexpress.net hoặc youtube.com" />
         <button type="button" class="btn" id="neverAddBtn">Thêm</button>

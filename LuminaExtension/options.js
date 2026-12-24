@@ -71,12 +71,22 @@ async function loadState() {
   }
 
   const cfg = await chrome.storage.local.get({
-    inputLang: "en",
+    inputLang: "en", allowFallback: true, hoverOriginal: true, pdfAuto: true, offlineOnly: false,
     alwaysSites: [],
     neverSites: [],
     customGlossary: []
   });
 
+  for (const id of ["allowFallback", "hoverOriginal", "offlineOnly", "pdfAuto"]) {
+    const checkbox = document.getElementById(id);
+    checkbox.checked = cfg[id];
+    checkbox.onchange = async () => {
+      await chrome.storage.local.set({ [id]: checkbox.checked });
+      document.getElementById("allowFallback").disabled = document.getElementById("offlineOnly").checked;
+      showSaved();
+    };
+  }
+  document.getElementById("allowFallback").disabled = cfg.offlineOnly;
   inputLangEl.value = cfg.inputLang || "en";
   renderList("alwaysSites", alwaysListEl, cfg.alwaysSites, "Chưa có trang nào trong danh sách luôn dịch.");
   renderList("neverSites", neverListEl, cfg.neverSites, "Chưa có trang nào bị chặn tự dịch.");
@@ -101,7 +111,14 @@ async function addItem(key, inputEl, container, emptyText, isHost) {
   const set = new Set(Array.isArray(data[key]) ? data[key] : []);
   set.add(val);
   const next = Array.from(set);
-  await chrome.storage.local.set({ [key]: next });
+  const changes = { [key]: next };
+  if (isHost) {
+    const other = key === "neverSites" ? "alwaysSites" : "neverSites";
+    const data = await chrome.storage.local.get({ [other]: [] });
+    changes[other] = data[other].filter(x => x !== val);
+  }
+  await chrome.storage.local.set(changes);
+  if (isHost) await loadState();
   inputEl.value = "";
   renderList(key, container, next, emptyText);
   showSaved();

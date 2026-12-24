@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Lumina · Đọc PDF</title>
+  <link rel="icon" href="icons/icon48.png">
+  <link rel="stylesheet" href="vendor/pdf/textLayer.css">
+  <link rel="stylesheet" href="reader.css">
+</head>
+<body>
+<header>
+  <div class="brand"><img src="icons/icon48.png" width="30" height="30" alt="">Lumina <span>PDF</span></div>
+  <div id="name">Trình đọc song ngữ</div>
+  <button id="native" title="Tắt Lumina trong tab này">Trình đọc gốc</button>
+  <button id="export" disabled>Xuất bản dịch</button>
+</header>
+<nav hidden id="toolbar">
+  <div class="set">
+    <button title="Trang trước" id="prev">‹</button>
+    <input id="num" type="number" aria-label="Trang" min="1" value="1"><span id="total"></span>
+    <button title="Trang sau" id="next">›</button>
+    <select id="zoom" aria-label="Thu phóng">
+      <option value="1">Vừa khung</option><option value="1.25">125%</option><option value="1.5">150%</option><option value="2">200%</option>
+    </select>
+  </div>
+  <div class="set">
+    <select id="layout" aria-label="Hiển thị"><option value="original">Bản gốc</option><option value="replace">Thay thế</option><option value="dual">Song ngữ</option><option value="translated">Bản dịch</option></select>
+    <select id="ocr" title="Ngôn ngữ nhận dạng chữ trên bản scan" aria-label="OCR"><option value="eng">OCR · Anh</option><option value="vie">OCR · Việt</option><option value="off">Tắt OCR</option></select>
+  </div>
+  <div class="set">
+    <select id="mode" aria-label="Dịch vụ"><option value="online">Online</option><option value="offline">Offline · Anh → Việt</option></select>
+    <select id="lang" aria-label="Dịch sang"></select>
+    <button id="start" class="primary" aria-pressed="false" title="Bật hoặc tắt dịch (Alt+L)">LIVE · Alt+L</button>
+  </div>
+</nav>
+<div id="notice" role="status" hidden></div>
+<main id="viewport">
+  <div id="pages" class="original"></div>
+</main>
+<aside id="tip" hidden><button id="closeTip" aria-label="Đóng">×</button><b>Dịch phần đã chọn</b><p id="quick"></p></aside>
+<dialog id="dialog"><h2>Xuất bản dịch</h2>
+<p>Lumina sẽ dịch các trang còn thiếu rồi mở tab xem trước. Bấm “In / Lưu PDF” và chọn “Lưu dưới dạng PDF” để lưu bản dịch dạng văn bản theo từng trang.</p>
+<p id="exportInfo"></p><div class="set"><button id="cancel">Hủy</button><button id="print" class="primary">Chuẩn bị bản in</button></div>
+</dialog>
+<dialog id="passwordBox">
+  <h2 id="passwordLabel"></h2>
+  <form id="unlock"><input type="password" id="password" autocomplete="off" aria-labelledby="passwordLabel" autofocus required>
+    <button type="button" id="skip">Hủy</button><button class="primary">Mở</button>
+  </form>
+</dialog>
+
+<script src="languages.js"></script>
+<script src="vendor/ocr/tesseract.min.js"></script>
+<script type="module" src="reader.js"></script>
+</body></html>

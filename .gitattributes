@@ -1,0 +1,2 @@
+LuminaExtension/vendor/** -text
+*.cmd text eol=crlf

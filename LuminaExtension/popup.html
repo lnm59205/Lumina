@@ -175,6 +175,7 @@
       margin: 13px 0;
     }
 
+    [hidden] {display:none!important}
     .row-group {
       display: flex;
       flex-direction: column;
@@ -473,7 +474,8 @@
     <span id="liveBtnText">Bật dịch trực tiếp</span>
   </button>
 
-  <div id="notice"></div>
+  <div id="notice" role="status"></div>
+  <button type="button" id="retry" hidden style="cursor:pointer;padding:6px 12px;border:0;border-radius:8px;background:#2563eb;color:white">Thử dịch lại các đoạn lỗi</button>
 
   <div class="divider"></div>
 
@@ -504,6 +506,13 @@
 
   <div class="row-group">
     <label class="toggle-row">
+      <span class="toggle-text">Ngôn ngữ riêng cho trang này</span>
+      <span class="switch">
+        <input type="checkbox" id="siteLang" />
+        <span class="slider"></span>
+      </span>
+    </label>
+    <label class="toggle-row">
       <span class="toggle-text">Hiện nút LIVE nổi trên trang</span>
       <span class="switch">
         <input type="checkbox" id="showFloatingBtn" checked />
@@ -515,6 +524,14 @@
       <span class="toggle-text">Bôi đen để dịch nhanh</span>
       <span class="switch">
         <input type="checkbox" id="selectionTranslate" checked />
+        <span class="slider"></span>
+      </span>
+    </label>
+
+    <label class="toggle-row">
+      <span class="toggle-text">Dịch phụ đề YouTube (Live)</span>
+      <span class="switch">
+        <input type="checkbox" id="ytSubEnabled" checked />
         <span class="slider"></span>
       </span>
     </label>
